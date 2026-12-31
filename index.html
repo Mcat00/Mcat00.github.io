@@ -1,14 +1,81 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>포트폴리오</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>sangjun@moon:~</title>
+  <meta name="description" content="문상준(충남대학교 석사 졸업)의 터미널 포트폴리오입니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="sangjun@moon:~ | 문상준" />
+  <meta property="og:description" content="충남대학교 석사 졸업 · 논문, 프로젝트, 제작물 아카이브" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio_theme");
+        document.documentElement.setAttribute("data-theme", saved || "dark");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-<main>
-<h1>이름 / 연구·개발 포트폴리오</h1>
-<p>경력, 프로젝트, 논문 아카이브를 이곳에 정리합니다.</p>
-</main>
+  <div class="term-layout">
+    <!-- Minimal English-only clickable sidebar -->
+    <aside class="term-rail" aria-label="Commands">
+      <nav class="rail-nav" id="rail-nav"></nav>
+      <div class="rail-utils">
+        <button type="button" class="rail-btn rail-util" data-cmd="all">all</button>
+        <button type="button" class="rail-btn rail-util" data-cmd="clear">clear</button>
+        <button type="button" class="rail-btn rail-util" id="lang-toggle">en</button>
+        <button type="button" class="rail-btn rail-util" id="theme-toggle">light</button>
+      </div>
+    </aside>
+
+    <!-- Pure Terminal Screen -->
+    <main class="term-screen" id="term-scroll">
+      <div class="term-inner">
+        <div class="term-stream" id="term-output" aria-live="polite"></div>
+
+        <form class="prompt-form" id="term-form" autocomplete="off">
+          <label for="terminal-input" class="prompt">
+            <span class="c-green">sangjun@moon</span><span class="c-dim">:</span><span class="c-cyan">~</span><span class="c-dim">$</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-ghost" id="input-ghost" aria-hidden="true"></span>
+            <input
+              type="text"
+              id="terminal-input"
+              class="term-input"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              aria-label="Terminal command input"
+            />
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <pre class="noscript-pre">
+sangjun@moon:~$ whoami
+문상준 (Sangjun Moon) — 충남대학교 석사 졸업
+email:  msjoon185@gmail.com
+github: https://github.com/Mcat00
+(JavaScript를 활성화하면 인터랙티브 터미널을 사용할 수 있습니다.)
+    </pre>
+  </noscript>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

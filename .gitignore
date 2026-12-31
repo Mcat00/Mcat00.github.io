@@ -1,0 +1,19 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local preview / testing / temporary files
+.local/
+*.local.*
+preview.sh
+local-preview*
+test/
+tests/
+tmp/
+*.log
+__pycache__/
+node_modules/
