@@ -10,16 +10,17 @@
   <meta property="og:title" content="sangjun@moon:~ | 문상준" />
   <meta property="og:description" content="충남대학교 석사 졸업 · 논문, 프로젝트, 제작물 아카이브" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" /></noscript>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("portfolio_theme");
-        document.documentElement.setAttribute("data-theme", saved || "dark");
-      } catch (e) {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
-    })();
+    try {
+      document.documentElement.setAttribute("data-theme", localStorage.getItem("portfolio_theme") || "dark");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
   </script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -27,7 +28,13 @@
   <div class="term-layout">
     <!-- Minimal English-only clickable sidebar -->
     <aside class="term-rail" aria-label="Commands">
-      <nav class="rail-nav" id="rail-nav"></nav>
+      <div class="rail-top">
+        <button type="button" class="rail-brand" data-cmd="home" aria-label="Return to home">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-path">~/moon</span>
+        </button>
+        <nav class="rail-nav" id="rail-nav"></nav>
+      </div>
       <div class="rail-utils">
         <button type="button" class="rail-btn rail-util" data-cmd="all">all</button>
         <button type="button" class="rail-btn rail-util" data-cmd="clear">clear</button>
