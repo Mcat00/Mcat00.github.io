@@ -23,9 +23,18 @@
     }
   </script>
   <link rel="stylesheet" href="css/style.css" />
+  <link id="web-mode-css" rel="stylesheet" href="css/web-mode.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="css/web-mode.css" /></noscript>
+  <script>
+    if (location.hash === "#web") {
+      document.documentElement.setAttribute("data-mode", "web");
+      var wcss = document.getElementById("web-mode-css");
+      if (wcss) wcss.media = "all";
+    }
+  </script>
 </head>
 <body>
-  <div class="term-layout">
+  <div class="term-layout" id="term-layout">
     <!-- Minimal English-only clickable sidebar -->
     <aside class="term-rail" aria-label="Commands">
       <div class="rail-top">
@@ -36,6 +45,7 @@
         <nav class="rail-nav" id="rail-nav"></nav>
       </div>
       <div class="rail-utils">
+        <button type="button" class="rail-btn rail-util" data-cmd="gui">gui</button>
         <button type="button" class="rail-btn rail-util" data-cmd="all">all</button>
         <button type="button" class="rail-btn rail-util" data-cmd="clear">clear</button>
         <button type="button" class="rail-btn rail-util" id="lang-toggle">en</button>
@@ -70,6 +80,8 @@
     </main>
   </div>
 
+  <div id="web-root" class="web-root" hidden></div>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <noscript>
@@ -83,6 +95,7 @@ github: https://github.com/Mcat00
   </noscript>
 
   <script src="js/data.js" defer></script>
+  <script src="js/web-view.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

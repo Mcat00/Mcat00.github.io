@@ -21,7 +21,6 @@
     secSkills: "## skills",
     secAwards: "## awards & patents",
     secContact: "## contact",
-    secCv: "## cv",
     secHelp: "## help",
     subEducation: "EDUCATION",
     subExperience: "EXPERIENCE",
@@ -42,10 +41,10 @@
       draftNote: "# draft: 기본 프로필 외 항목은 더미 데이터입니다 (js/data.js에서 교체)",
       cvNotLinked: "[미연결 · js/data.js에서 cv.url 설정]",
       contactNote: "이메일을 클릭하면 주소가 클립보드에 바로 복사됩니다.",
-      cvPendingNote: "아직 연결된 이력서 PDF가 없습니다. assets/cv.pdf 추가 후 js/data.js의 profile.cv.url에 경로를 설정하세요.",
       toastCvPending: "cv.pdf 미연결 (js/data.js의 profile.cv.url 설정 필요)",
       toastDummyLink: "더미 링크입니다 (js/data.js에서 실제 URL로 교체)",
       langSwitched: "lang -> ko",
+      launchingWeb: "모던 웹 인터페이스로 전환합니다...",
       helpTip: "tip: 'cat 논문', 'ls skills' 같은 Unix 문법과 Tab 자동완성, ↑/↓ 히스토리, Ctrl+L을 지원합니다.",
     },
     en: {
@@ -54,10 +53,10 @@
       draftNote: "# draft: sample dummy data shown outside basic profile (edit js/data.js)",
       cvNotLinked: "[not linked · set cv.url in js/data.js]",
       contactNote: "Click the email address below to copy it directly.",
-      cvPendingNote: "No CV PDF linked yet. Add assets/cv.pdf and set profile.cv.url in js/data.js.",
       toastCvPending: "cv.pdf not linked (set profile.cv.url in js/data.js)",
       toastDummyLink: "sample placeholder link (edit in js/data.js)",
       langSwitched: "lang -> en",
+      launchingWeb: "switching to modern web interface...",
       helpTip: "tip: supports Unix prefixes ('cat papers', 'ls skills'), Tab autocomplete, ↑/↓ history, and Ctrl+L.",
     },
   };
@@ -73,7 +72,6 @@
     { id: "skills", label: "skills" },
     { id: "awards", label: "awards" },
     { id: "contact", label: "contact" },
-    { id: "cv", label: "cv" },
     { id: "help", label: "help" },
   ];
 
@@ -87,11 +85,11 @@
     { cmd: "skills", alias: "기술스택", desc: { ko: "언어·프레임워크·인프라 (로고 포함)", en: "Tech stack with logos" } },
     { cmd: "awards", alias: "수상 / 특허", desc: { ko: "수상 내역 및 특허 출원", en: "Awards, honors & patents" } },
     { cmd: "contact", alias: "연락처", desc: { ko: "이메일 (클릭 즉시 복사) 및 GitHub", en: "Email (click to copy) & GitHub" } },
-    { cmd: "cv", alias: "이력서", desc: { ko: "CV / 이력서 PDF", en: "CV / Resume PDF" } },
     { cmd: "all", alias: "전체", desc: { ko: "모든 섹션 한 번에 출력", en: "Print all sections" } },
     { cmd: "clear", alias: "지우기", desc: { ko: "화면 지우기 (Ctrl+L)", en: "Clear screen (Ctrl+L)" } },
     { cmd: "lang", alias: "한글 / 영어", desc: { ko: "언어 전환 (lang ko | en)", en: "Switch language (lang ko | en)" } },
     { cmd: "theme", alias: "다크 / 라이트", desc: { ko: "테마 전환 (theme dark | light)", en: "Switch theme (theme dark | light)" } },
+    { cmd: "gui", alias: "web / startx / 웹", desc: { ko: "모던 웹 인터페이스로 모핑 전환", en: "Morph into modern web interface" } },
   ];
 
   var COMMAND_ALIASES = {
@@ -124,14 +122,14 @@
     contact: "contact", email: "contact", mail: "contact",
     "연락처": "contact", "이메일": "contact", "메일": "contact",
 
-    cv: "cv", resume: "cv", "이력서": "cv",
-
     all: "all", portfolio: "all", "전체": "all", "전체보기": "all", "모두": "all",
 
     help: "help", "?": "help", man: "help", ls: "help",
     "도움말": "help", "명령어": "help", "목록": "help",
 
     clear: "clear", cls: "clear", "지우기": "clear", "초기화": "clear",
+    gui: "web", web: "web", startx: "web", modern: "web", apple: "web", ui: "web",
+    "웹": "web", "모던": "web", "웹모드": "web",
     lang: "lang", "언어": "lang", "한글": "lang_ko", "한국어": "lang_ko", "영어": "lang_en",
     theme: "theme", "테마": "theme", "다크": "theme_dark", "라이트": "theme_light",
     github: "github", "깃허브": "github",
@@ -141,10 +139,11 @@
 
   var AUTOCOMPLETE_WORDS = [
     "home", "about", "exp", "experience", "papers", "publications", "projects",
-    "tools", "skills", "awards", "contact", "cv", "all", "help", "clear",
+    "tools", "skills", "awards", "contact", "all", "help", "clear",
+    "gui", "web", "startx", "modern",
     "github", "lang", "theme",
     "소개", "학력", "경력", "논문", "프로젝트", "제작물", "기술스택", "수상",
-    "특허", "연락처", "이메일", "이력서", "전체", "도움말", "지우기", "처음",
+    "특허", "연락처", "이메일", "전체", "도움말", "지우기", "처음", "웹",
   ];
 
   var SKILL_SVGS = {
@@ -164,13 +163,17 @@
     history: [],
     historyIdx: -1,
     draftInput: "",
+    termLangDirty: false,
   };
 
   var toastTimer = null;
   var dom = {};
 
   function cacheDom() {
+    dom.termLayout = document.getElementById("term-layout");
+    dom.webRoot = document.getElementById("web-root");
     dom.railNav = document.getElementById("rail-nav");
+    dom.railBtns = null;
     dom.output = document.getElementById("term-output");
     dom.scroll = document.getElementById("term-scroll");
     dom.form = document.getElementById("term-form");
@@ -1019,8 +1022,14 @@
       stateGrid.touchedLen = tLen;
     }
 
+    function queryVisible(selector) {
+      var mode = document.documentElement.getAttribute("data-mode") || "terminal";
+      var root = mode === "web" ? dom.webRoot : dom.termLayout;
+      return (root || document).querySelectorAll(selector);
+    }
+
     function mountTargetRows() {
-      var nodes = document.querySelectorAll(".ascii-hero[data-ascii-live]");
+      var nodes = queryVisible(".ascii-hero[data-ascii-live]");
       var H = stateGrid.H;
       var targets = [];
       if (!nodes.length || !H) {
@@ -1177,7 +1186,7 @@
     }
 
     function attachObservers() {
-      var stages = document.querySelectorAll(".ascii-stage");
+      var stages = queryVisible(".ascii-stage");
       var stageEl = stages.length ? stages[stages.length - 1] : null;
       if (!stageEl) return;
 
@@ -1227,14 +1236,25 @@
     }
 
     function start() {
-      var nodes = document.querySelectorAll(".ascii-hero[data-ascii-live]");
+      var nodes = queryVisible(".ascii-hero[data-ascii-live]");
       if (!nodes.length) {
         stop();
         return;
       }
       animState.inView = true;
-      attachObservers();
-      mountTargetRows();
+      var resized = attachObservers();
+      var sameTargets = !resized && animState.targets.length === nodes.length;
+      if (sameTargets) {
+        for (var i = 0; i < nodes.length; i++) {
+          if (animState.targets[i].pre !== nodes[i] || animState.targets[i].rows.length !== stateGrid.H) {
+            sameTargets = false;
+            break;
+          }
+        }
+      }
+      if (!sameTargets) {
+        mountTargetRows();
+      }
       scheduleTick();
     }
 
@@ -1321,7 +1341,6 @@
       esc(state.lang === "ko" ? p.name.en : p.name.ko) +
       "</span>" +
       "</div>" +
-      '<div class="hero-handle">sangjun@moon:~</div>' +
       "</div>" +
       '<div class="hr-line"></div>' +
       '<div class="kv-table">' +
@@ -1852,28 +1871,6 @@
     );
   }
 
-  function buildCvHtml() {
-    var cv = data.profile.cv || {};
-    return (
-      '<div class="stdout">' +
-      '<div class="sec-head"><span class="sec-title">' +
-      esc(ui("secCv")) +
-      "</span></div>" +
-      HR_HTML +
-      (cv.url
-        ? '<a class="cli-link is-green" href="' +
-          esc(cv.url) +
-          '" target="_blank" rel="noopener noreferrer">' +
-          esc(ui("cvOpen")) +
-          (cv.updatedAt ? " (" + esc(cv.updatedAt) + ")" : "") +
-          "</a>"
-        : '<p class="out-para-dim mt-0">' +
-          esc(ui("cvPendingNote")) +
-          "</p>") +
-      "</div>"
-    );
-  }
-
   function buildHelpHtml() {
     var rows = HELP_ROWS.map(function (r) {
       return (
@@ -1970,8 +1967,6 @@
         return buildAwardsHtml();
       case "contact":
         return buildContactHtml();
-      case "cv":
-        return buildCvHtml();
       case "help":
         return buildHelpHtml();
       case "all":
@@ -1990,16 +1985,16 @@
     wrapper.className = "entry";
     wrapper.setAttribute("data-entry-id", String(entry.id));
 
-    var html =
-      '<div class="cmd-line">' +
-      '<span class="prompt"><span class="c-green">sangjun@moon</span><span class="c-dim">:</span><span class="c-cyan">~</span><span class="c-dim">$</span></span>' +
-      '<span class="cmd-echo">' +
-      esc(entry.rawCmd || "") +
-      "</span>" +
-      "</div>" +
-      buildEntryBody(entry);
+    var cmdHtml = entry.hidePrompt
+      ? ""
+      : '<div class="cmd-line">' +
+        '<span class="prompt"><span class="c-green">sangjun@moon</span><span class="c-dim">:</span><span class="c-cyan">~</span><span class="c-dim">$</span></span>' +
+        '<span class="cmd-echo">' +
+        esc(entry.rawCmd || "") +
+        "</span>" +
+        "</div>";
 
-    wrapper.innerHTML = html;
+    wrapper.innerHTML = cmdHtml + buildEntryBody(entry);
     return wrapper;
   }
 
@@ -2029,19 +2024,20 @@
   function rerenderEntry(entryId) {
     var entry = findEntry(entryId);
     if (!entry) return;
-    var existing = document.querySelector('.entry[data-entry-id="' + entryId + '"]');
+    var existing = dom.output.querySelector('.entry[data-entry-id="' + entryId + '"]');
     if (!existing || !existing.parentNode) return;
     existing.parentNode.replaceChild(renderEntryElement(entry), existing);
   }
 
-  function rerenderAllEntries() {
+  function rerenderAllEntries(skipAsciiStart) {
     var frag = document.createDocumentFragment();
     for (var i = 0; i < state.entries.length; i++) {
       frag.appendChild(renderEntryElement(state.entries[i]));
     }
     dom.output.textContent = "";
     dom.output.appendChild(frag);
-    HeroAsciiEngine.start();
+    state.termLangDirty = false;
+    if (!skipAsciiStart) HeroAsciiEngine.start();
   }
 
   /* ========================================================================
@@ -2134,6 +2130,14 @@
       dom.output.textContent = "";
       HeroAsciiEngine.stop();
       updateActiveRail("welcome");
+      return;
+    }
+
+    if (canonical === "web") {
+      appendEntry({ id: ++state.entrySeq, rawCmd: trimmed, type: "text", payload: ui("launchingWeb") }, false);
+      if (window.PortfolioWebView) {
+        window.PortfolioWebView.enter();
+      }
       return;
     }
 
@@ -2248,11 +2252,12 @@
         "</button>"
       );
     }).join("");
+    dom.railBtns = dom.railNav.querySelectorAll("[data-rail-id]");
   }
 
   function updateActiveRail(id) {
     state.activeSection = id;
-    var btns = dom.railNav.querySelectorAll("[data-rail-id]");
+    var btns = dom.railBtns || dom.railNav.querySelectorAll("[data-rail-id]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle("is-active", btns[i].getAttribute("data-rail-id") === id);
     }
@@ -2276,7 +2281,14 @@
       localStorage.setItem("portfolio_lang", lang);
     } catch (e) {}
     syncUiMeta();
-    rerenderAllEntries();
+    var inWeb = window.PortfolioWebView && window.PortfolioWebView.isActive();
+    if (inWeb) {
+      state.termLangDirty = true;
+      window.PortfolioWebView.onLanguageChange();
+    } else {
+      rerenderAllEntries();
+      if (window.PortfolioWebView) window.PortfolioWebView.onLanguageChange();
+    }
   }
 
   function setTheme(theme) {
@@ -2285,6 +2297,7 @@
       localStorage.setItem("portfolio_theme", theme);
     } catch (e) {}
     syncUiMeta();
+    if (window.PortfolioWebView) window.PortfolioWebView.onThemeChange();
   }
 
   function getAutocompleteSuggestion(val) {
@@ -2401,7 +2414,9 @@
       var cmdBtn = e.target.closest("[data-cmd]");
       if (cmdBtn) {
         runCommand(cmdBtn.getAttribute("data-cmd"));
-        input.focus();
+        if (!window.PortfolioWebView || !window.PortfolioWebView.isActive()) {
+          input.focus();
+        }
         return;
       }
 
@@ -2455,15 +2470,66 @@
     renderRail();
     syncUiMeta();
     bindEvents();
+
+    if (window.PortfolioWebView) {
+      window.PortfolioWebView.init({
+        data: data,
+        t: t,
+        esc: esc,
+        getLang: function () {
+          return state.lang;
+        },
+        getTheme: function () {
+          return document.documentElement.getAttribute("data-theme") || "dark";
+        },
+        setLanguage: setLanguage,
+        setTheme: setTheme,
+        renderSkillIcon: renderSkillIcon,
+        copyEmail: function () {
+          copyText(data.profile.email, ui("toastEmailCopied") + data.profile.email);
+        },
+        copyBibtex: function (pubId) {
+          var pubs = data.publications || [];
+          for (var i = 0; i < pubs.length; i++) {
+            if (pubs[i].id === pubId && pubs[i].bibtex) {
+              copyText(pubs[i].bibtex, ui("toastBibtexCopied"));
+              break;
+            }
+          }
+        },
+        showCvPending: function () {
+          showToast(ui("toastCvPending"));
+        },
+        showDummyLink: function () {
+          showToast(ui("toastDummyLink"));
+        },
+        restartAscii: function () {
+          HeroAsciiEngine.start();
+        },
+        syncTerminalIfDirty: function () {
+          if (state.termLangDirty) rerenderAllEntries(true);
+        },
+        focusTerminal: function () {
+          if (dom.input) dom.input.focus();
+        },
+      });
+    }
+
     appendEntry(
       {
         id: ++state.entrySeq,
-        rawCmd: "./init",
+        rawCmd: "",
         type: "welcome",
+        hidePrompt: true,
       },
       false
     );
-    if (dom.input) dom.input.focus();
+
+    if (window.location.hash === "#web" && window.PortfolioWebView) {
+      window.PortfolioWebView.enter({ instant: true });
+    } else if (dom.input) {
+      dom.input.focus();
+    }
   }
 
   boot();

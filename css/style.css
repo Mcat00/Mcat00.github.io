@@ -469,11 +469,6 @@ a:hover {
   color: var(--fg-dim);
 }
 
-.hero-handle {
-  font-size: clamp(12px, 0.88vw, 15px);
-  color: var(--cyan);
-}
-
 .hero-bio {
   margin: clamp(14px, 1.3vw, 22px) 0 0;
   color: var(--fg);
